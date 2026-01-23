@@ -30,5 +30,16 @@ target 'EmailDemo' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Workaround for mailcore2-ios not supporting Apple Silicon simulator
+    # Exclude it from simulator builds
+    installer.pods_project.targets.each do |target|
+      if target.name == 'mailcore2-ios'
+        target.build_configurations.each do |config|
+          # For simulator builds, exclude all architectures to skip building/linking this library
+          config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
+        end
+      end
+    end
   end
 end
